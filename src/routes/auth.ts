@@ -4,6 +4,12 @@ import { hashPassword, verifyPassword } from "../lib/password.ts";
 import { db } from "../db/client.ts";
 import { passwordCredentials, users } from "../db/schema.ts";
 
+type User = typeof users.$inferSelect;
+
+type AuthResult =
+  | { ok: true; user: User }
+  | { ok: false; error: string };
+
 type RegisterInput = {
   email: string;
   password: string;
@@ -14,7 +20,7 @@ const registerUser = async ({
   email,
   password,
   displayName,
-}: RegisterInput) => {
+}: RegisterInput): Promise<AuthResult> => {
   const passwordHash = await hashPassword(password);
 
   try {
@@ -47,7 +53,10 @@ type LoginInput = {
   password: string;
 };
 
-const loginUser = async ({ email, password }: LoginInput) => {
+const loginUser = async ({
+  email,
+  password,
+}: LoginInput): Promise<AuthResult> => {
   const [row] = await db
     .select({ user: users, passwordHash: passwordCredentials.passwordHash })
     .from(users)

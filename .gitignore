@@ -5,3 +5,5 @@ dist/
 *.log
 coverage/
 .DS_Store
+*.txt.cookies
+cookies.txt
